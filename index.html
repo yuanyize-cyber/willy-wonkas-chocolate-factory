@@ -221,12 +221,6 @@
       text-align: center;
     }
 
-    .media-slot--video {
-      border-color: #a37894;
-      color: var(--cream);
-      background: repeating-linear-gradient(135deg, #46243e 0 12px, #58344d 12px 13px);
-    }
-
     .media-label {
       display: inline-block;
       padding: 0.45rem 0.75rem;
@@ -235,16 +229,12 @@
       font-weight: 700;
     }
 
-    .media-slot--video .media-label { background: var(--plum); }
-
     .media-status {
       display: block;
       color: var(--muted);
       font-size: 0.875rem;
       font-weight: 500;
     }
-
-    .media-slot--video .media-status { color: #ead3e0; }
 
     .mechanisms {
       color: var(--cream);
@@ -341,6 +331,8 @@
       border-radius: 0.12rem;
       background: var(--plum);
     }
+
+    .project-video figcaption p { max-width: 36ch; margin-top: 0.35rem; }
 
     .mechanism-io {
       display: grid;
@@ -577,8 +569,12 @@
                   <img src="assets/project/spiral-elevator.jpg" width="768" height="1024" loading="lazy" alt="The blue 3D-printed spiral elevator beside the cardboard vending machine.">
                   <figcaption>3D-printed spiral elevator</figcaption>
                 </figure>
-                <figure class="media-slot media-slot--video">
-                  <figcaption class="media-label">Spiral elevator demo<span class="media-status">Footage pending</span></figcaption>
+                <figure class="project-video" id="spiral-elevator-demo">
+                  <video src="assets/project/spiral-elevator-demo.mp4" width="720" height="1280" controls playsinline preload="metadata" aria-labelledby="spiral-elevator-demo-caption" aria-describedby="spiral-elevator-demo-note"></video>
+                  <figcaption>
+                    <span id="spiral-elevator-demo-caption">Spiral elevator demo</span>
+                    <p id="spiral-elevator-demo-note">The full-size spiral elevator required more torque than our DC motor could provide, so this video shows a scaled-down demo.</p>
+                  </figcaption>
                 </figure>
               </div>
             </div>
