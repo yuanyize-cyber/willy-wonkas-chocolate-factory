@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Team 3’s Charlie and the Chocolate Factory-themed Rube Goldberg machine, featuring three Arduino-driven tricks and a spiral elevator.">
+  <title>Willy Wonka’s Chocolate Factory | Rube Goldberg Machine</title>
+  <style>
+    :root {
+      --paper: #fff4e4;
+      --cream: #fff9ef;
+      --ink: #311b25;
+      --muted: #654b54;
+      --berry: #8b2451;
+      --plum: #381a32;
+      --gold: #f9cd72;
+      --line: #d8bb9f;
+      --display: Baskerville, Georgia, "Times New Roman", serif;
+      font-family: "Avenir Next", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.55;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, h2, h3, p, figure { margin: 0; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--berry);
+      outline-offset: 4px;
+    }
+
+    .wrap {
+      width: min(100% - 2.5rem, 75rem);
+      margin-inline: auto;
+    }
+
+    .skip {
+      position: absolute;
+      z-index: 2;
+      top: 0.75rem;
+      left: 0.75rem;
+      padding: 0.6rem 1rem;
+      background: var(--cream);
+      transform: translateY(-200%);
+    }
+
+    .skip:focus { transform: translateY(0); }
+
+    .site-header { border-bottom: 1px solid var(--line); }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 2rem;
+      padding-block: 0.9rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 1.35rem;
+      height: 1.35rem;
+      border: 2px solid var(--ink);
+      border-radius: 0.18rem;
+      background:
+        linear-gradient(transparent 44%, var(--ink) 44% 56%, transparent 56%),
+        linear-gradient(90deg, var(--gold) 44%, var(--ink) 44% 56%, var(--gold) 56%);
+      transform: rotate(-12deg);
+    }
+
+    .site-nav { display: flex; flex-wrap: wrap; gap: 0.25rem clamp(1rem, 3vw, 2.25rem); }
+
+    .site-nav a {
+      padding-block: 0.3rem;
+      font-size: 0.95rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .site-nav a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: clamp(2.5rem, 7vw, 6.5rem);
+      padding-block: clamp(3rem, 7vw, 6rem);
+    }
+
+    h1, h2, .ticket h3 {
+      font-family: var(--display);
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: clamp(3.65rem, 7.5vw, 7.4rem);
+      letter-spacing: -0.06em;
+      line-height: 0.86;
+    }
+
+    .hero-lead {
+      display: block;
+      margin-bottom: 0.15em;
+      font-size: 0.55em;
+      font-style: italic;
+      letter-spacing: -0.035em;
+    }
+
+    .hero-accent { color: var(--berry); }
+
+    .hero p {
+      max-width: 39ch;
+      margin-top: 1.5rem;
+      color: var(--muted);
+      font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+    }
+
+    .hero .project-kind {
+      margin: 0 0 1rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .button {
+      display: inline-block;
+      margin-top: 1.5rem;
+      padding: 0.78rem 1.1rem;
+      border: 1px solid var(--plum);
+      border-radius: 0.2rem;
+      color: var(--cream);
+      background: var(--plum);
+      box-shadow: 3px 3px 0 var(--gold);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .button:hover { background: var(--berry); }
+
+    .hero-art {
+      position: relative;
+      padding: 0.6rem;
+      border: 1px solid var(--line);
+      background: var(--cream);
+      box-shadow: 0.65rem 0.65rem 0 #e4bd87;
+      transform: rotate(2deg);
+    }
+
+    .hero-art::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      width: 28%;
+      height: 1.7rem;
+      left: 36%;
+      top: -0.9rem;
+      background: #f6cc6cde;
+      clip-path: polygon(0 4%, 96% 0, 100% 86%, 3% 100%);
+      transform: rotate(-7deg);
+    }
+
+    .hero-art img {
+      width: 100%;
+      height: auto;
+      background: #f1d5ae;
+    }
+
+    .hero-art figcaption {
+      margin-top: 0.45rem;
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+
+    .hero-art figcaption a { text-underline-offset: 0.15em; }
+
+    .section { padding-block: clamp(3rem, 6vw, 5rem); }
+    #main, section[id] { scroll-margin-top: 1rem; }
+    .overview { border-top: 1px solid var(--line); }
+
+    h2 {
+      font-size: clamp(2.5rem, 5.2vw, 4.3rem);
+      letter-spacing: -0.045em;
+      line-height: 1;
+    }
+
+    .section-intro {
+      max-width: 55ch;
+      margin-top: 0.8rem;
+      color: var(--muted);
+      font-size: 1.075rem;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .media-slot {
+      display: grid;
+      place-items: center;
+      min-height: clamp(9rem, 21vw, 14rem);
+      padding: 1rem;
+      border: 1px dashed #b58f6d;
+      border-radius: 0.25rem;
+      background: repeating-linear-gradient(135deg, #fff8eb 0 12px, #f9ebd9 12px 13px);
+      text-align: center;
+    }
+
+    .media-slot--video {
+      border-color: #a37894;
+      color: var(--cream);
+      background: repeating-linear-gradient(135deg, #46243e 0 12px, #58344d 12px 13px);
+    }
+
+    .media-label {
+      display: inline-block;
+      padding: 0.45rem 0.75rem;
+      border-radius: 0.18rem;
+      background: var(--cream);
+      font-weight: 700;
+    }
+
+    .media-slot--video .media-label { background: var(--plum); }
+
+    .media-status {
+      display: block;
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .media-slot--video .media-status { color: #ead3e0; }
+
+    .mechanisms {
+      color: var(--cream);
+      background: var(--plum);
+    }
+
+    .mechanisms .section-intro { color: #f0dce8; }
+    .mechanism-list { margin-top: 1.65rem; }
+
+    .mechanism {
+      margin-top: 0.65rem;
+      border: 1px solid #ae819d;
+      border-radius: 0.25rem;
+      color: var(--ink);
+      background: var(--cream);
+    }
+
+    .mechanism summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.95rem 1.1rem;
+      list-style: none;
+      cursor: pointer;
+      font-family: var(--display);
+      font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+      font-weight: 700;
+    }
+
+    .mechanism summary::-webkit-details-marker { display: none; }
+    .mechanism summary:hover { background: #f6e3ca; }
+    .mechanism summary:focus-visible { outline-offset: -4px; }
+
+    .mechanism[open] summary {
+      border-bottom: 1px solid var(--line);
+      background: #fce2aa;
+    }
+
+    .toggle {
+      display: grid;
+      flex: 0 0 1.75rem;
+      height: 1.75rem;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--plum);
+    }
+
+    .toggle::before, .toggle::after {
+      content: "";
+      grid-area: 1 / 1;
+      width: 0.65rem;
+      height: 2px;
+      background: currentColor;
+    }
+
+    .toggle::after { transform: rotate(90deg); }
+    .mechanism[open] .toggle::after { display: none; }
+
+    .mechanism-body { padding: 1rem 1.1rem 1.1rem; }
+    .mechanism-body > p { color: var(--muted); }
+    .mechanism-body > p + .mechanism-io { margin-top: 0.8rem; }
+
+    .mechanism-body .media-grid {
+      grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+      align-items: start;
+      margin-top: 1rem;
+    }
+
+    .project-photo, .project-video {
+      padding: 0.5rem;
+      border: 1px solid var(--line);
+      border-radius: 0.25rem;
+      background: var(--cream);
+    }
+
+    .project-photo img { width: 100%; height: auto; border-radius: 0.12rem; }
+
+    .project-photo figcaption, .project-video figcaption {
+      padding: 0.4rem 0.15rem 0.1rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .project-video { justify-self: start; max-width: 100%; }
+
+    .project-video video {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 32rem;
+      border-radius: 0.12rem;
+      background: var(--plum);
+    }
+
+    .mechanism-io {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem 1.5rem;
+      margin: 0;
+    }
+
+    .mechanism-io dt { color: var(--berry); font-weight: 700; }
+    .mechanism-io dd { margin: 0.2rem 0 0; color: var(--muted); }
+
+    .design-process { border-bottom: 1px solid var(--line); }
+
+    .process-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem 2.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .process-step { padding-top: 1rem; border-top: 1px solid var(--line); }
+    .process-step:last-child { grid-column: 1 / -1; }
+    .process-step h3 { font: 700 1.55rem/1.15 var(--display); }
+    .process-step h4 { margin: 0.9rem 0 0; font-size: 1.05rem; }
+    .process-step p { max-width: 74ch; margin-top: 0.5rem; color: var(--muted); }
+
+    .process-photos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 0.75rem;
+      margin-top: 0.9rem;
+    }
+
+    .materials-list {
+      margin-block: 0.65rem 0;
+      padding-left: 1.25rem;
+      color: var(--muted);
+    }
+
+    .materials-list li + li { margin-top: 0.35rem; }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .ticket {
+      position: relative;
+      padding: clamp(1.4rem, 3.5vw, 2.25rem) 1.5rem;
+      border: 1px solid #b27232;
+      border-radius: 0.3rem;
+      background: #fbd791;
+      box-shadow: 4px 4px 0 #e7b66b;
+    }
+
+    .ticket::before, .ticket::after {
+      content: "";
+      position: absolute;
+      top: calc(50% - 0.4rem);
+      width: 0.8rem;
+      height: 0.8rem;
+      border: 1px solid #b27232;
+      border-radius: 50%;
+      background: var(--paper);
+    }
+
+    .ticket::before { left: -0.45rem; clip-path: inset(0 0 0 50%); }
+    .ticket::after { right: -0.45rem; clip-path: inset(0 50% 0 0); }
+    .ticket h3 { font-size: 1.55rem; line-height: 1.15; }
+    .ticket p { margin-top: 0.45rem; color: #5a3829; }
+
+    .site-footer {
+      padding-block: 1.25rem;
+      border-top: 1px solid var(--line);
+      text-align: right;
+    }
+
+    .site-footer a { font-weight: 700; text-underline-offset: 0.2em; }
+
+    @media (max-width: 55rem) {
+      .hero { gap: 2.5rem; }
+    }
+
+    @media (max-width: 43rem) {
+      .hero { grid-template-columns: minmax(0, 1fr); }
+      .hero-art { margin-inline: 0.25rem 0.6rem; }
+      .mechanism-body .media-grid { grid-template-columns: minmax(0, 1fr); }
+      .mechanism-body .project-photo { max-width: 22rem; }
+      .process-grid, .team-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 31rem) {
+      .media-grid, .mechanism-io { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Willy Wonka’s Chocolate Factory</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#full-run">Full Run</a>
+        <a href="#mechanisms">Mechanisms</a>
+        <a href="#design-process">Design Process</a>
+        <a href="#team">Team</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap hero">
+      <div>
+        <p class="project-kind">Rube Goldberg Machine</p>
+        <h1><span class="hero-lead">Willy Wonka’s</span> Chocolate<br><span class="hero-accent">Factory</span></h1>
+        <p>A marble takes the factory tour — tripping light sensors, riding a motorized 3D-printed spiral elevator, and dropping through a trap door — and Willy Wonka's vending machine rewards you with a real Hershey's Kiss.</p>
+        <a class="button" href="#full-run">Explore the machine</a>
+      </div>
+      <figure class="hero-art">
+        <img src="assets/chocolate-room-still.jpg" alt="Willy Wonka and the Golden Ticket winners stand beside the chocolate river in the Chocolate Room." width="801" height="450" fetchpriority="high">
+        <figcaption>Film still from <cite>Charlie and the Chocolate Factory</cite> via <a href="https://www.warnerbroslatino.com/es-cl/peliculas/charlie-y-la-fabrica-de-chocolate">Warner Bros.</a></figcaption>
+      </figure>
+    </div>
+
+    <section class="section overview wrap" id="full-run" aria-labelledby="full-run-heading">
+      <h2 id="full-run-heading">The Full Run</h2>
+      <p class="section-intro">The marble starts at the golden-ticket relase, goes through the Hershey Kiss dispensor, rides through the track, goes through a trap door, and the returns to a spiral with a light to indicate the "elevator ride"</p>
+      <div class="media-grid">
+        <figure class="media-slot media-slot--video">
+          <figcaption class="media-label">Full-run video<span class="media-status">Footage pending</span></figcaption>
+        </figure>
+        <figure class="media-slot">
+          <figcaption class="media-label">Full machine photo<span class="media-status">Photo pending</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section mechanisms" id="mechanisms" aria-labelledby="mechanisms-heading">
+      <div class="wrap">
+        <h2 id="mechanisms-heading">Trick-by-Trick Breakdown</h2>
+
+        <div class="mechanism-list">
+          <details class="mechanism" name="mechanisms" open>
+            <summary>Trick 1 — The Factory Lights Up <span class="toggle" aria-hidden="true"></span></summary>
+            <div class="mechanism-body">
+              <p>The marble rolls past the IR break-beam sensor at the base of the spiral tower. The Arduino reads the broken beam and switches on the LED, signaling that the marble is approaching the spiral.</p>
+              <dl class="mechanism-io">
+                <div>
+                  <dt>Input</dt>
+                  <dd>IR break-beam sensor</dd>
+                </div>
+                <div>
+                  <dt>Output</dt>
+                  <dd>LED</dd>
+                </div>
+              </dl>
+              <div class="media-grid">
+                <figure class="project-photo">
+                  <img src="assets/project/factory-lights.jpg" width="768" height="1024" loading="lazy" alt="A green LED lit beside a wired breadboard and Uno board.">
+                  <figcaption>Factory lights circuit during testing</figcaption>
+                </figure>
+                <figure class="media-slot media-slot--video">
+                  <figcaption class="media-label">Factory lights demo<span class="media-status">Footage pending</span></figcaption>
+                </figure>
+              </div>
+            </div>
+          </details>
+
+          <details class="mechanism" name="mechanisms">
+            <summary>Trick 2 — The Hershey’s Kiss Vending Machine <span class="toggle" aria-hidden="true"></span></summary>
+            <div class="mechanism-body">
+              <p>The marble rolls down the chute into Wonka's vending machine and is detected by a sensor, then the Arduino turns a servo that releases a real Hershey's Kiss out of the machine.</p>
+              <dl class="mechanism-io">
+                <div>
+                  <dt>Input</dt>
+                  <dd>IR sensor at the vending machine</dd>
+                </div>
+                <div>
+                  <dt>Output</dt>
+                  <dd>servo motor (releases a Hershey's Kiss)</dd>
+                </div>
+              </dl>
+              <div class="media-grid">
+                <figure class="project-photo">
+                  <img src="assets/project/kiss-vending-machine.jpg" width="768" height="1024" loading="lazy" alt="A cardboard vending machine with purple-wrapped Hershey's Kisses visible through its window.">
+                  <figcaption>Hershey’s Kiss vending machine</figcaption>
+                </figure>
+                <figure class="project-video" id="kiss-vending-machine-demo">
+                  <video src="assets/project/kiss-vending-machine-demo.mp4" width="720" height="1280" controls playsinline preload="metadata" aria-labelledby="vending-demo-caption"></video>
+                  <figcaption id="vending-demo-caption">Hershey’s Kiss vending machine demo</figcaption>
+                </figure>
+              </div>
+            </div>
+          </details>
+
+          <details class="mechanism" name="mechanisms">
+            <summary>Trick 3 — The Golden Trap Door <span class="toggle" aria-hidden="true"></span></summary>
+            <div class="mechanism-body">
+              <p>The marble rolls onto the pressure (force-sensitive) pad on the silver chocolate chute. The Arduino then reads the pressure increase and rotates a servo that drops the golden trap door, letting the marble fall through to the next stage.</p>
+              <dl class="mechanism-io">
+                <div>
+                  <dt>Input</dt>
+                  <dd>pressure sensor</dd>
+                </div>
+                <div>
+                  <dt>Output</dt>
+                  <dd>servo motor (opens the trap door)</dd>
+                </div>
+              </dl>
+              <div class="media-grid">
+                <figure class="project-photo">
+                  <img src="assets/project/golden-trap-door.jpg" width="768" height="1024" loading="lazy" alt="A silver chute with a pressure pad near the top and a yellow trap door at the bottom.">
+                  <figcaption>Pressure pad and golden trap door</figcaption>
+                </figure>
+                <figure class="project-video" id="golden-trap-door-demo">
+                  <video src="assets/project/golden-trap-door-demo.mp4" width="1280" height="720" controls playsinline preload="metadata" aria-labelledby="trap-door-demo-caption"></video>
+                  <figcaption id="trap-door-demo-caption">Golden trap door demo</figcaption>
+                </figure>
+              </div>
+            </div>
+          </details>
+
+          <details class="mechanism" name="mechanisms">
+            <summary>Return Mechanism — The Spiral Elevator <span class="toggle" aria-hidden="true"></span></summary>
+            <div class="mechanism-body">
+              <p>This mechanism doesn't have input and output as it is constantly running (operated by a DC motor). It bring the marble back up to higher elevation to be able to run through the "factory" again. One of the previous tricks, the LED light, signals that the marble is on it.</p>
+              <div class="media-grid">
+                <figure class="project-photo">
+                  <img src="assets/project/spiral-elevator.jpg" width="768" height="1024" loading="lazy" alt="The blue 3D-printed spiral elevator beside the cardboard vending machine.">
+                  <figcaption>3D-printed spiral elevator</figcaption>
+                </figure>
+                <figure class="media-slot media-slot--video">
+                  <figcaption class="media-label">Spiral elevator demo<span class="media-status">Footage pending</span></figcaption>
+                </figure>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section design-process wrap" id="design-process" aria-labelledby="design-process-heading">
+      <h2 id="design-process-heading">Behind the Scenes</h2>
+      <div class="process-grid">
+        <article class="process-step">
+          <h3>Ideation</h3>
+          <p>We chose <cite>Charlie and the Chocolate Factory</cite> as our theme and brainstormed two lists separately: tricks and return mechanisms. Our solution sketch turned that into a full tour of Willy Wonka's factory — a golden-Hershey's pull that releases the marble, a decorated track lined with Oompa Loompas, an Archimedes spiral with IR-triggered LED lights, a chocolate river, an elevator return, and a Hershey's Kiss vending machine.</p>
+        </article>
+        <article class="process-step">
+          <h3>Planning and Materials</h3>
+          <p>Our block diagram chained the stages together: Golden Ticket mechanism, spiral, lever/boat mechanism, elevator, vending machine. Our first input/output plan used IR sensors at the spiral and at the vending machine, and DC motors to spin a Ferris wheel, the Archimedes spiral and a boat, plus the vending output.</p>
+          <p>We also realized that our original ideation was perhaps too complicated and decided to pivot in order to simplify and execute better. This is reflected in the materials.</p>
+          <ul class="materials-list">
+            <li><strong>Materials request 1 (Nov 12):</strong> 3 DC motors, 3 IR sensors.</li>
+            <li><strong>Materials request 2 (Nov 19, revised):</strong> 1 pressure sensor, 2 servo motors, 2 break-beam sensors, 1 DC motor.</li>
+          </ul>
+          <p>Prototyping showed us that the vending machine and trap door needed controlled motion (servos), and that break-beam sensors give a cleaner "marble passed / didn't pass" signal.</p>
+        </article>
+        <article class="process-step">
+          <h3>Prototyping and 3D Printing</h3>
+          <p><strong>Return mechanism (spiral elevator):</strong> We modeled the elevator in CAD and iterated on it before printing. The final version uses a hollow drum turned by a wheel on a DC motor. We extended the working spiral, gave the outlet a chute that clears the vertical ball path, and steepened the inlet so the marble feeds reliably into the pickup pocket.</p>
+          <p><strong>Trick 1 (LED lights):</strong> Our first prototype paired an IR sensor with an LED on a breadboard to prove we could detect the marble approaching the spiral before mounting it on the tower.</p>
+          <div class="process-photos">
+            <figure class="project-photo">
+              <img src="assets/project/elevator-drive.jpg" width="768" height="1024" loading="lazy" alt="A small DC motor with a rubber drive wheel fitted to its shaft.">
+              <figcaption>DC motor and drive wheel</figcaption>
+            </figure>
+            <figure class="project-photo">
+              <img src="assets/project/led-prototype.jpg" width="768" height="1024" loading="lazy" alt="Two infrared sensor modules held above a breadboard with a lit yellow LED.">
+              <figcaption>LED and break-beam prototype</figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="process-step">
+          <h3>Circuits</h3>
+          <p>Every trick runs from the standard Uno board and the breadboard. Each trick also uses its own independent arduino setup to be able to better manage wiring.</p>
+          <div class="process-photos">
+            <figure class="project-photo">
+              <img src="assets/project/arduino-uno.jpg" width="1280" height="1707" loading="lazy" alt="A blue Uno board wired to a breadboard and connected by a USB cable.">
+              <figcaption>Uno board and wiring</figcaption>
+            </figure>
+            <figure class="project-photo">
+              <img src="assets/project/circuit-breadboard.jpg" width="1280" height="960" loading="lazy" alt="A close-up of jumper wires connected to a white breadboard.">
+              <figcaption>Breadboard connections</figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="process-step">
+          <h3>Testing and Reflections</h3>
+          <h4>What we changed</h4>
+          <p>Too complicated at firest. Our sketch had a Ferris wheel, a boat on the chocolate river and a lever on top of the spiral and vending machine. With limited build time we cut those and put our energy into making the core tricks run reliably.</p>
+          <p>Our sensor plan changed. We started with three IR sensors and three DC motors, then revised our order to break beam sensors, a pressure sensor, and servos once we understood what each trick physically needed to do.</p>
+          <p>The spiral needed several CAD iterations. The marble didn't always feed into the pickup or leave cleanly at the top, so we steepened the inlet.</p>
+          <p>In final testing we also noticed that while the spiral worked, we need a motor with higher torque for it to be reliable. Because of this in actual presentation, we may end up having to turn the spiral by hand.</p>
+          <h4>What worked</h4>
+          <p>The 3D-printed spiral elevator gives us a fully automatic return (when functionial), the IR-triggered LED makes the factory visibly react to the marble, and the vending machine dispenses a real Hershey's Kiss.</p>
+          <h4>What we learned about the design process</h4>
+          <p>Building critical function prototypes before the full machine was incredibly important. Each trick was thought of, built, and tested on its own. This made integration mostly straighforward except for some problems with the spiral. The biggest thing we would change would be:</p>
+          <ul class="materials-list">
+            <li>Cable management and filming time from day one.</li>
+            <li>Some more time alloted for final testing.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section wrap" id="team" aria-labelledby="team-heading">
+      <h2 id="team-heading">Team 3</h2>
+      <div class="team-grid">
+        <article class="ticket">
+          <h3>Nico</h3>
+          <p>Organizer</p>
+        </article>
+        <article class="ticket">
+          <h3>Gordon</h3>
+          <p>Recorder</p>
+        </article>
+        <article class="ticket">
+          <h3>Safora</h3>
+          <p>Communicator</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="wrap"><a href="#top">Back to top</a></div></footer>
+  <script>
+    document.querySelector('.mechanism-list').addEventListener('toggle', (event) => {
+      if (event.target.matches('.mechanism:not([open])')) {
+        event.target.querySelector('video')?.pause();
+      }
+    }, true);
+  </script>
+</body>
+</html>
